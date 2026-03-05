@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="חוזה צ'אנס">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#302b63">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%23302b63' width='100' height='100'/><text x='50' y='70' text-anchor='middle' font-size='60'>🃏</text></svg>">
+<title>🃏 חוזה צ'אנס</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Heebo', sans-serif;
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    min-height: 100vh;
+    color: #fff;
+    direction: rtl;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    /* iOS specific */
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    overscroll-behavior: none;
+    /* Prevent pull-to-refresh */
+    overscroll-behavior-y: contain;
+  }
+  
+  /* Allow text selection in inputs only */
+  input, textarea {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  
+  /* iOS Safe Area */
+  @supports (padding: max(0px)) {
+    body {
+      padding-top: max(0px, env(safe-area-inset-top));
+      padding-bottom: max(0px, env(safe-area-inset-bottom));
+      padding-left: max(0px, env(safe-area-inset-left));
+      padding-right: max(0px, env(safe-area-inset-right));
+    }
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(10px);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header h1 { font-size: 1.4rem; font-weight: 800; }
+  .header span { font-size: 1.8rem; }
+
+  /* ===== TABS ===== */
+  .tabs {
+    display: flex;
+    background: rgba(0,0,0,0.3);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    position: sticky;
+    top: 0;
+    z-index: 99;
+  }
+  .tab {
+    flex: 1;
+    padding: 14px 8px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: rgba(255,255,255,0.5);
+    transition: all 0.3s;
+    border-bottom: 3px solid transparent;
+    /* iOS touch improvements */
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .tab:active {
+    background: rgba(255,255,255,0.05);
+  }
+  .tab.active {
+    color: #ffd700;
+    border-bottom-color: #ffd700;
+    background: rgba(255,215,0,0.08);
+  }
+
+  /* ===== CONTENT ===== */
+  .content { display: none; padding: 16px; max-width: 500px; margin: 0 auto; }
+  .content.active { display: block; }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ===== PLAYING CARDS ===== */
+  .playing-card {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 72px;
+    border-radius: 10px;
+    border: 2px solid rgba(255,255,255,0.3);
+    background: white;
+    color: #1a1a2e;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 1rem;
+    user-select: none;
+    position: relative;
+    /* iOS touch improvements */
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .playing-card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0,0,0,0.4); }
+  .playing-card:active { transform: translateY(-2px) scale(0.95); }
+  .playing-card.red { color: #dc2626; }
+  .playing-card.selected {
+    background: #ffd700;
+    border-color: #ffd700;
+    transform: translateY(-6px);
+    box-shadow: 0 8px 20px rgba(255,215,0,0.4);
+    color: #1a1a2e;
+  }
+  .playing-card.selected:active {
+    transform: translateY(-4px) scale(0.95);
+  }
+  .playing-card .suit { font-size: 1.3rem; line-height: 1; }
+  .playing-card .value { font-size: 0.9rem; font-weight: 900; line-height: 1; }
+
+  /* small card for display */
+  .mini-card {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 60px;
+    border-radius: 8px;
+    border: 2px solid rgba(255,255,255,0.2);
+    background: white;
+    color: #1a1a2e;
+    font-weight: 800;
+    font-size: 0.85rem;
+  }
+  .mini-card.red { color: #dc2626; }
+  .mini-card.substituted {
+    background: #ffd700;
+    border-color: #ff8c00;
+    color: #1a1a2e;
+    box-shadow: 0 0 12px rgba(255,215,0,0.6);
+    position: relative;
+  }
+  .mini-card.substituted::after {
+    content: '🔄';
+    position: absolute;
+    top: -8px;
+    right: -6px;
+    font-size: 0.65rem;
+  }
+  .mini-card .suit { font-size: 1.1rem; line-height: 1; }
+  .mini-card .value { font-size: 0.8rem; font-weight: 900; line-height: 1; }
+
+  /* ===== GRID ===== */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .suit-label {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    padding: 12px 24px;
+    border-radius: 50px;
+    border: none;
+    font-family: 'Heebo', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    /* iOS touch improvements */
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    min-height: 44px; /* iOS recommended touch target */
+  }
+  .btn:active {
+    transform: scale(0.95);
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #ffd700, #ff8c00);
+    color: #1a1a2e;
+    width: 100%;
+    justify-content: center;
+    font-size: 1rem;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255,215,0,0.4); }
+  .btn-primary:active { transform: translateY(0) scale(0.98); }
+  .btn-danger { 
+    background: rgba(220,38,38,0.2); 
+    color: #ff6b6b; 
+    border: 1px solid rgba(220,38,38,0.3); 
+    padding: 6px 12px; 
+    font-size: 0.8rem; 
+    min-height: 36px;
+  }
+  .btn-sm { padding: 8px 16px; font-size: 0.85rem; min-height: 36px; }
+  .btn-outline {
+    background: transparent;
+    border: 2px solid rgba(255,215,0,0.5);
+    color: #ffd700;
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* ===== HISTORY ITEMS ===== */
+  .history-item {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .history-cards { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pattern-badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: rgba(255,215,0,0.15);
+    color: #ffd700;
+    border: 1px solid rgba(255,215,0,0.3);
+  }
+
+  /* ===== PREDICTION ITEMS ===== */
+  .prediction-item {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .pred-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .pred-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: rgba(255,255,255,0.6);
+    min-width: 90px;
+  }
+  .pred-cards { display: flex; gap: 5px; flex-wrap: wrap; }
+  .sub-info {
+    font-size: 0.72rem;
+    color: #ffd700;
+    margin-top: 6px;
+    padding: 6px 10px;
+    background: rgba(255,215,0,0.08);
+    border-radius: 8px;
+    border: 1px solid rgba(255,215,0,0.2);
+  }
+  .divider {
+    height: 1px;
+    background: rgba(255,255,255,0.1);
+    margin: 8px 0;
+  }
+
+  /* ===== SUBSTITUTION PAIRS DISPLAY ===== */
+  .sub-pair {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px;
+    background: rgba(255,215,0,0.05);
+    border: 1px solid rgba(255,215,0,0.2);
+    border-radius: 12px;
+    flex: 1;
+    min-width: 80px;
+  }
+  .sub-arrow { color: #ffd700; font-size: 1.1rem; font-weight: 900; }
+  .sub-card {
+    width: 34px;
+    height: 46px;
+    border-radius: 6px;
+    background: white;
+    color: #1a1a2e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 0.9rem;
+    border: 2px solid rgba(255,255,255,0.5);
+  }
+
+  /* ===== EMPTY STATE ===== */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: rgba(255,255,255,0.4);
+  }
+  .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+  .empty-state p { font-size: 0.9rem; }
+
+  /* ===== COUNTER ===== */
+  .counter-badge {
+    background: rgba(255,215,0,0.2);
+    color: #ffd700;
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    border: 1px solid rgba(255,215,0,0.3);
+  }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: rgba(30,30,60,0.95);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: transform 0.3s;
+    z-index: 9999;
+    border: 1px solid rgba(255,255,255,0.2);
+    white-space: nowrap;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ===== SELECTED INFO ===== */
+  .selected-info {
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .selected-preview { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; min-height: 70px; align-items: center; }
+
+  /* ===== STATS ===== */
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .stat-box {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+  }
+  .stat-number { font-size: 1.8rem; font-weight: 900; color: #ffd700; }
+  .stat-label { font-size: 0.72rem; color: rgba(255,255,255,0.6); margin-top: 2px; }
+
+  /* Number input */
+  .num-input {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 10px;
+    padding: 10px 14px;
+    color: white;
+    font-family: 'Heebo', sans-serif;
+    font-size: 1rem;
+    width: 100%;
+    outline: none;
+    /* iOS specific */
+    -webkit-appearance: none;
+    appearance: none;
+    min-height: 44px;
+  }
+  .num-input:focus { 
+    border-color: #ffd700; 
+    background: rgba(255,255,255,0.15);
+  }
+
+  /* Select dropdowns */
+  select {
+    -webkit-appearance: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='white' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: left 10px center;
+    padding-left: 35px;
+    min-height: 44px;
+  }
+  
+  /* Checkbox and Radio */
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+  }
+  
+  /* Range slider */
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.2);
+    outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #6495ed;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(100,149,237,0.5);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #6495ed;
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 2px 8px rgba(100,149,237,0.5);
+  }
+
+  label { font-size: 0.85rem; color: rgba(255,255,255,0.7); margin-bottom: 6px; display: block; }
+
+  /* Scrollable */
+  .scrollable { 
+    max-height: 400px; 
+    overflow-y: auto; 
+    padding-right: 4px;
+    /* iOS momentum scrolling */
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  .scrollable::-webkit-scrollbar { width: 4px; }
+  .scrollable::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 4px; }
+  .scrollable::-webkit-scrollbar-thumb { background: rgba(255,215,0,0.3); border-radius: 4px; }
+
+  /* Reset Modal */
+  #resetModal {
+    animation: fadeIn 0.3s ease-out;
+  }
+  #resetModal > div {
+    animation: slideUp 0.3s ease-out;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  /* ===== MOBILE OPTIMIZATIONS ===== */
+  @media screen and (max-width: 480px) {
+    .header h1 { font-size: 1.2rem; }
+    .tab { font-size: 0.75rem; padding: 12px 6px; }
+    .card { padding: 12px; margin-bottom: 12px; }
+    .card-title { font-size: 0.9rem; }
+    .playing-card { width: 48px; height: 66px; }
+    .cards-grid { gap: 4px; }
+    .btn { padding: 10px 20px; font-size: 0.9rem; }
+    .stat-number { font-size: 1.5rem; }
+  }
+  
+  /* iPhone X and newer - notch support */
+  @supports (padding: max(0px)) {
+    .header {
+      padding-top: max(16px, env(safe-area-inset-top));
+    }
+  }
+  
+  /* Landscape mode */
+  @media screen and (orientation: landscape) and (max-height: 500px) {
+    .content { padding: 10px; }
+    .scrollable { max-height: 250px; }
+  }
+
+  /* ===== STRONG CARD ===== */
+  .strong-val-btn {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    border: 2px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.08);
+    color: white;
+    font-family: 'Heebo', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .strong-val-btn:hover { background: rgba(255,100,50,0.2); border-color: #ff6432; transform: translateY(-3px); }
+  .strong-val-btn.active {
+    background: linear-gradient(135deg, #ff4500, #ff6432);
+    border-color: #ff4500;
+    box-shadow: 0 0 18px rgba(255,69,0,0.6);
+    transform: translateY(-4px);
+    color: white;
+  }
+  .mini-card.strong {
+    background: linear-gradient(135deg, #ff4500, #ff6432);
+    border-color: #ff4500;
+    color: white;
+    box-shadow: 0 0 14px rgba(255,69,0,0.7);
+  }
+  .strong-badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: rgba(255,69,0,0.2);
+    color: #ff6432;
+    border: 1px solid rgba(255,69,0,0.4);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .mini-card.from-strong-draw {
+    background: linear-gradient(135deg, #8a2be2, #9370db);
+    border-color: #8a2be2;
+    color: white;
+    box-shadow: 0 0 14px rgba(138,43,226,0.7);
+  }
+  .mini-card.from-weak-draw {
+    background: linear-gradient(135deg, #6495ed, #87ceeb);
+    border-color: #6495ed;
+    color: white;
+    box-shadow: 0 0 14px rgba(100,149,237,0.7);
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>🃏 חוזה צ'אנס</h1>
+    <div style="font-size:0.7rem;color:rgba(255,255,255,0.5);margin-top:2px;">מנוע חיזוי חכם</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <span id="historyBadge" class="counter-badge">0 הגרלות</span>
+    <button onclick="openResetModal()" style="background:rgba(220,38,38,0.2);color:#ff6b6b;border:1px solid rgba(220,38,38,0.3);padding:8px 16px;border-radius:20px;font-family:Heebo;font-weight:700;font-size:0.8rem;cursor:pointer;display:flex;align-items:center;gap:6px;">🔄 איפוס</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('history')">📋 היסטוריה</div>
+  <div class="tab" onclick="switchTab('rules')">⚙️ כללים</div>
+  <div class="tab" onclick="switchTab('predict')">🔮 חיזוי</div>
+</div>
+
+<!-- ===== TAB 1: HISTORY ===== -->
+<div id="tab-history" class="content active">
+  <div class="card">
+    <div class="card-title">➕ הוסף הגרלה</div>
+    <div class="selected-info">
+      <span>בחר 4 קלפים:</span>
+      <span id="selectedCount" style="color:#ffd700;font-weight:700;">0 / 4 נבחרו</span>
+    </div>
+    <div class="selected-preview" id="selectedPreview">
+      <span style="color:rgba(255,255,255,0.3);font-size:0.85rem;">בחר קלפים מהרשימה למטה...</span>
+    </div>
+
+    <!-- Suits -->
+    <div id="cardPicker">
+      <div style="display:grid;gap:10px;">
+        <div>
+          <div class="suit-label">♣ תלתן</div>
+          <div class="cards-grid" id="grid-clubs"></div>
+        </div>
+        <div>
+          <div class="suit-label" style="color:#dc2626;">♦ יהלום</div>
+          <div class="cards-grid" id="grid-diamonds"></div>
+        </div>
+        <div>
+          <div class="suit-label" style="color:#dc2626;">♥ לב</div>
+          <div class="cards-grid" id="grid-hearts"></div>
+        </div>
+        <div>
+          <div class="suit-label">♠ עלה</div>
+          <div class="cards-grid" id="grid-spades"></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:14px;">
+      <button class="btn btn-primary" onclick="addDraw()">✅ הוסף הגרלה</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="justify-content:space-between;">
+      <span>📚 היסטוריה</span>
+      <span id="histBadge2" class="counter-badge">0</span>
+    </div>
+    <div class="scrollable" id="historyList">
+      <div class="empty-state">
+        <div class="icon">🃏</div>
+        <p>עדיין אין הגרלות<br>הוסף הגרלות למעלה</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TAB 2: RULES ===== -->
+<div id="tab-rules" class="content">
+
+  <!-- Substitution Rules -->
+  <div class="card">
+    <div class="card-title">🔄 כללי החלפה לניתוח היסטוריה</div>
+    <p style="font-size:0.8rem;color:rgba(255,255,255,0.6);margin-bottom:14px;">
+      המערכת בודקת בהיסטוריה אם קלפים יכולים להיות מוחלפים, ומשתמשת בזה כדי לבחור קלפים לחיזוי
+    </p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <div class="sub-pair">
+        <div class="sub-card">J</div>
+        <div class="sub-arrow">↔</div>
+        <div class="sub-card">10</div>
+      </div>
+      <div class="sub-pair">
+        <div class="sub-card">Q</div>
+        <div class="sub-arrow">↔</div>
+        <div class="sub-card">8</div>
+      </div>
+      <div class="sub-pair">
+        <div class="sub-card">9</div>
+        <div class="sub-arrow">↔</div>
+        <div class="sub-card">A</div>
+      </div>
+      <div class="sub-pair">
+        <div class="sub-card">7</div>
+        <div class="sub-arrow">↔</div>
+        <div class="sub-card">K</div>
+      </div>
+    </div>
+    <div style="margin-top:12px;font-size:0.75rem;color:rgba(255,215,0,0.7);background:rgba(255,215,0,0.05);padding:10px;border-radius:10px;border:1px solid rgba(255,215,0,0.15);">
+      💡 לדוגמה: אם בהיסטוריה הופיע J, החיזוי עשוי להציע 10 במקומו
+    </div>
+  </div>
+
+  <!-- Strong Card -->
+  <div class="card" style="border-color:rgba(255,69,0,0.3);background:rgba(255,69,0,0.06);">
+    <div class="card-title">🔥 קלף חזק</div>
+    <p style="font-size:0.8rem;color:rgba(255,255,255,0.6);margin-bottom:14px;">
+      בחר ערך קלף שיופיע בכל חיזוי — ללא קשר לדפוס או מיקום
+    </p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:14px;">
+      <button class="strong-val-btn" id="sv-none" onclick="setStrongCard(null)" style="font-size:0.75rem;width:52px;height:52px;">ללא</button>
+      <button class="strong-val-btn" id="sv-7" onclick="setStrongCard('7')">7</button>
+      <button class="strong-val-btn" id="sv-8" onclick="setStrongCard('8')">8</button>
+      <button class="strong-val-btn" id="sv-9" onclick="setStrongCard('9')">9</button>
+      <button class="strong-val-btn" id="sv-10" onclick="setStrongCard('10')">10</button>
+      <button class="strong-val-btn" id="sv-A" onclick="setStrongCard('A')">A</button>
+      <button class="strong-val-btn" id="sv-J" onclick="setStrongCard('J')">J</button>
+      <button class="strong-val-btn" id="sv-Q" onclick="setStrongCard('Q')">Q</button>
+      <button class="strong-val-btn" id="sv-K" onclick="setStrongCard('K')">K</button>
+    </div>
+    <div id="strongCardStatus" style="font-size:0.8rem;text-align:center;color:rgba(255,255,255,0.5);">לא נבחר קלף חזק</div>
+  </div>
+
+  <!-- Strong Draw -->
+  <div class="card" style="border-color:rgba(138,43,226,0.4);background:rgba(138,43,226,0.08);">
+    <div class="card-title">⭐ הגרלה חזקה</div>
+    <p style="font-size:0.8rem;color:rgba(255,255,255,0.6);margin-bottom:14px;">
+      קלפים מההגרלה <strong>חייבים</strong> להופיע בחיזוי - באותם מיקומים או באקראי
+    </p>
+    <div id="strongDrawSelector" style="margin-bottom:12px;">
+      <select id="strongDrawSelect" style="background:rgba(255,255,255,0.1);border:1px solid rgba(138,43,226,0.3);border-radius:10px;padding:10px;color:white;width:100%;font-family:Heebo;font-size:0.9rem;margin-bottom:10px;">
+        <option value="">בחר הגרלה חזקה...</option>
+      </select>
+      <div id="strongDrawPreview" style="display:none;margin-bottom:10px;"></div>
+      
+      <div style="margin-bottom:10px;">
+        <label style="font-size:0.85rem;color:rgba(255,255,255,0.7);margin-bottom:6px;display:block;">כמה קלפים מההגרלה?</label>
+        <input type="number" class="num-input" id="numCardsFromDraw" value="1" min="1" max="4" style="width:80px;">
+        <span style="font-size:0.75rem;color:rgba(255,255,255,0.5);margin-right:8px;">(1-4 קלפים)</span>
+      </div>
+      
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:10px;">
+        <input type="checkbox" id="keepPosition" checked style="width:18px;height:18px;accent-color:#8a2be2;">
+        <span style="font-size:0.85rem;">שמור על המיקומים המקוריים של הקלפים</span>
+      </label>
+    </div>
+    <div id="strongDrawStatus" style="font-size:0.8rem;text-align:center;color:rgba(255,255,255,0.5);">לא נבחרה הגרלה חזקה</div>
+  </div>
+
+  <!-- Weak Draw -->
+  <div class="card" style="border-color:rgba(100,149,237,0.4);background:rgba(100,149,237,0.08);">
+    <div class="card-title">💎 הגרלה חלשה</div>
+    <p style="font-size:0.8rem;color:rgba(255,255,255,0.6);margin-bottom:14px;">
+      קלפים מההגרלה <strong>עשויים</strong> להופיע בחיזוי - במיקומים אקראיים (לא חובה)
+    </p>
+    <div id="weakDrawSelector" style="margin-bottom:12px;">
+      <select id="weakDrawSelect" style="background:rgba(255,255,255,0.1);border:1px solid rgba(100,149,237,0.3);border-radius:10px;padding:10px;color:white;width:100%;font-family:Heebo;font-size:0.9rem;margin-bottom:10px;">
+        <option value="">בחר הגרלה חלשה...</option>
+      </select>
+      <div id="weakDrawPreview" style="display:none;margin-bottom:10px;"></div>
+      
+      <div style="margin-bottom:10px;">
+        <label style="font-size:0.85rem;color:rgba(255,255,255,0.7);margin-bottom:6px;display:block;">סיכוי שקלפים יופיעו:</label>
+        <input type="range" class="range-input" id="weakDrawChance" value="50" min="0" max="100" style="width:100%;accent-color:#6495ed;">
+        <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:rgba(255,255,255,0.5);margin-top:4px;">
+          <span>0%</span>
+          <span id="weakDrawChanceValue" style="color:#6495ed;font-weight:700;">50%</span>
+          <span>100%</span>
+        </div>
+      </div>
+    </div>
+    <div id="weakDrawStatus" style="font-size:0.8rem;text-align:center;color:rgba(255,255,255,0.5);">לא נבחרה הגרלה חלשה</div>
+  </div>
+
+  <!-- Pattern Rules -->
+  <div class="card">
+    <div class="card-title">📐 כללי דפוס</div>
+    <p style="font-size:0.8rem;color:rgba(255,255,255,0.6);margin-bottom:14px;">
+      הגדר: "אם היו X הגרלות עם דפוס Y → חזה דפוס Z"
+    </p>
+
+    <div style="margin-bottom:12px;">
+      <label>אם בהיסטוריה יש לפחות:</label>
+      <input type="number" class="num-input" id="ruleMinCount" value="1" min="1" max="50" style="width:80px;margin-left:8px;display:inline-block;">
+      <span style="font-size:0.85rem;color:rgba(255,255,255,0.6);"> הגרלות עם דפוס:</span>
+    </div>
+    <div style="margin-bottom:12px;">
+      <select id="ruleIfPattern" style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:10px;padding:10px;color:white;width:100%;font-family:Heebo;font-size:0.9rem;">
+        <option value="four_of_a_kind">ארבעה זהים (4 of a kind)</option>
+        <option value="three_of_a_kind">שלישייה (3 of a kind)</option>
+        <option value="two_pairs">שני זוגות (Two pairs)</option>
+        <option value="one_pair" selected>זוג אחד (One pair)</option>
+        <option value="high_card">ללא זהים (High card)</option>
+      </select>
+    </div>
+    <div style="margin-bottom:14px;">
+      <label>אז חזה דפוס:</label>
+      <select id="ruleThenPattern" style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:10px;padding:10px;color:white;width:100%;font-family:Heebo;font-size:0.9rem;">
+        <option value="four_of_a_kind">ארבעה זהים (4 of a kind)</option>
+        <option value="three_of_a_kind">שלישייה (3 of a kind)</option>
+        <option value="two_pairs" selected>שני זוגות (Two pairs)</option>
+        <option value="one_pair">זוג אחד (One pair)</option>
+        <option value="high_card">ללא זהים (High card)</option>
+      </select>
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:14px;">
+      <input type="checkbox" id="useHistoryValues" checked style="width:18px;height:18px;accent-color:#ffd700;">
+      <span style="font-size:0.85rem;">השתמש בערכים + החלפות מההיסטוריה</span>
+    </label>
+    <button class="btn btn-primary" onclick="addRule()">➕ הוסף כלל</button>
+
+    <div style="margin-top:16px;" id="rulesList">
+      <div class="empty-state" style="padding:20px;">
+        <div class="icon" style="font-size:2rem;">📐</div>
+        <p>עדיין אין כללי דפוס<br>הוסף כלל למעלה</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TAB 3: PREDICT ===== -->
+<div id="tab-predict" class="content">
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-box">
+      <div class="stat-number" id="statHistCount">0</div>
+      <div class="stat-label">הגרלות בהיסטוריה</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-number" id="statRulesCount">0</div>
+      <div class="stat-label">כללי דפוס פעילים</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔮 הגדרות חיזוי</div>
+    <div id="strongCardInfo" style="display:none;padding:8px 12px;background:rgba(255,69,0,0.1);border:1px solid rgba(255,69,0,0.3);border-radius:10px;font-size:0.82rem;margin-bottom:12px;"></div>
+    <label>כמה חיזויים לייצר?</label>
+    <input type="number" class="num-input" id="numPredictions" value="5" min="1" max="20" style="margin-bottom:14px;">
+    <button class="btn btn-primary" onclick="generatePredictions()">✨ צור חיזויים</button>
+  </div>
+
+  <div id="predictionsOutput"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- RESET MODAL -->
+<div id="resetModal" onclick="if(event.target.id==='resetModal') closeResetModal()" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:10000;align-items:center;justify-content:center;">
+  <div style="background:linear-gradient(135deg, #1a1a2e, #16213e);border-radius:20px;padding:30px;max-width:400px;width:90%;border:2px solid rgba(220,38,38,0.5);box-shadow:0 10px 40px rgba(0,0,0,0.5);">
+    <div style="text-align:center;margin-bottom:20px;">
+      <div style="font-size:3rem;margin-bottom:10px;">⚠️</div>
+      <h2 style="font-size:1.4rem;font-weight:800;color:#ff6b6b;margin-bottom:10px;">אישור איפוס מלא</h2>
+      <p style="font-size:0.9rem;color:rgba(255,255,255,0.7);line-height:1.6;">
+        פעולה זו תמחק את <strong>כל הנתונים</strong>:
+      </p>
+    </div>
+    
+    <div style="background:rgba(220,38,38,0.1);border:1px solid rgba(220,38,38,0.3);border-radius:12px;padding:15px;margin-bottom:20px;">
+      <ul style="list-style:none;padding:0;margin:0;font-size:0.85rem;color:rgba(255,255,255,0.8);">
+        <li style="padding:6px 0;display:flex;align-items:center;gap:8px;">
+          <span style="color:#ff6b6b;">✗</span> כל ההגרלות בהיסטוריה
+        </li>
+        <li style="padding:6px 0;display:flex;align-items:center;gap:8px;">
+          <span style="color:#ff6b6b;">✗</span> כל כללי הדפוס
+        </li>
+        <li style="padding:6px 0;display:flex;align-items:center;gap:8px;">
+          <span style="color:#ff6b6b;">✗</span> קלף חזק
+        </li>
+        <li style="padding:6px 0;display:flex;align-items:center;gap:8px;">
+          <span style="color:#ff6b6b;">✗</span> הגרלה חזקה
+        </li>
+        <li style="padding:6px 0;display:flex;align-items:center;gap:8px;">
+          <span style="color:#ff6b6b;">✗</span> הגרלה חלשה
+        </li>
+        <li style="padding:6px 0;display:flex;align-items:center;gap:8px;">
+          <span style="color:#ff6b6b;">✗</span> כל החיזויים
+        </li>
+      </ul>
+    </div>
+    
+    <div style="font-size:0.75rem;color:rgba(255,255,255,0.5);text-align:center;margin-bottom:20px;">
+      ⚠️ <strong>לא ניתן לשחזר את הנתונים לאחר המחיקה!</strong>
+    </div>
+    
+    <div style="display:flex;gap:10px;">
+      <button onclick="closeResetModal()" style="flex:1;padding:12px;border-radius:12px;border:2px solid rgba(255,255,255,0.2);background:transparent;color:white;font-family:Heebo;font-weight:700;cursor:pointer;font-size:0.9rem;">
+        ביטול
+      </button>
+      <button onclick="confirmReset()" style="flex:1;padding:12px;border-radius:12px;border:none;background:linear-gradient(135deg, #dc2626, #ef4444);color:white;font-family:Heebo;font-weight:700;cursor:pointer;font-size:0.9rem;">
+        🗑️ מחק הכל
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const SUITS = [
+  { id: 'clubs',    symbol: '♣', label: 'תלתן', red: false },
+  { id: 'diamonds', symbol: '♦', label: 'יהלום', red: true },
+  { id: 'hearts',   symbol: '♥', label: 'לב',   red: true },
+  { id: 'spades',   symbol: '♠', label: 'עלה',  red: false }
+];
+const VALUES = ['7','8','9','10','A','J','Q','K'];
+
+// Substitution pairs — ALWAYS applied
+const SUBS = {
+  'J': '10', '10': 'J',
+  'Q': '8',  '8':  'Q',
+  '9': 'A',  'A':  '9',
+  '7': 'K',  'K':  '7'
+};
+
+const PATTERN_NAMES = {
+  'four_of_a_kind': 'ארבעה זהים',
+  'three_of_a_kind': 'שלישייה',
+  'two_pairs': 'שני זוגות',
+  'one_pair': 'זוג אחד',
+  'high_card': 'ללא זהים'
+};
+
+let history     = JSON.parse(localStorage.getItem('chanceHistory')    || '[]');
+let rules       = JSON.parse(localStorage.getItem('chanceRules')      || '[]');
+let strongCard  = localStorage.getItem('chanceStrongCard') || null;
+let strongDraw  = JSON.parse(localStorage.getItem('chanceStrongDraw') || 'null');
+let weakDraw    = JSON.parse(localStorage.getItem('chanceWeakDraw')   || 'null');
+let selectedCards = [];
+
+// ============================================================
+// INIT
+// ============================================================
+window.onload = () => {
+  buildCardPicker();
+  renderHistory();
+  renderRules();
+  updateStats();
+  renderStrongCard();
+  updateStrongDrawSelector();
+  renderStrongDraw();
+  updateWeakDrawSelector();
+  renderWeakDraw();
+};
+
+function save() {
+  localStorage.setItem('chanceHistory',    JSON.stringify(history));
+  localStorage.setItem('chanceRules',      JSON.stringify(rules));
+  if (strongCard) localStorage.setItem('chanceStrongCard', strongCard);
+  else localStorage.removeItem('chanceStrongCard');
+  if (strongDraw) localStorage.setItem('chanceStrongDraw', JSON.stringify(strongDraw));
+  else localStorage.removeItem('chanceStrongDraw');
+  if (weakDraw) localStorage.setItem('chanceWeakDraw', JSON.stringify(weakDraw));
+  else localStorage.removeItem('chanceWeakDraw');
+}
+
+// ============================================================
+// STRONG DRAW
+// ============================================================
+function updateStrongDrawSelector() {
+  const select = document.getElementById('strongDrawSelect');
+  if (!select) return;
+  
+  select.innerHTML = '<option value="">בחר הגרלה חזקה...</option>';
+  
+  [...history].reverse().forEach((draw, i) => {
+    const actualIndex = history.length - 1 - i;
+    const cardsStr = draw.cards.map(c => `${c.value}${c.symbol}`).join(' ');
+    select.innerHTML += `<option value="${actualIndex}">הגרלה #${history.length - i}: ${cardsStr}</option>`;
+  });
+}
+
+function setStrongDraw(drawIndex) {
+  if (drawIndex === '' || drawIndex === null) {
+    strongDraw = null;
+  } else {
+    const draw = history[parseInt(drawIndex)];
+    if (!draw) {
+      showToast('❌ הגרלה לא נמצאה');
+      strongDraw = null;
+      renderStrongDraw();
+      return;
+    }
+    const keepPos = document.getElementById('keepPosition')?.checked ?? true;
+    const numCards = parseInt(document.getElementById('numCardsFromDraw')?.value) || 1;
+    // Deep copy the cards to ensure all properties are preserved
+    strongDraw = {
+      drawIndex: parseInt(drawIndex),
+      cards: draw.cards.map(c => ({...c})),
+      keepPosition: keepPos,
+      numCards: Math.min(Math.max(numCards, 1), 4) // Between 1-4
+    };
+  }
+  save();
+  renderStrongDraw();
+  updateStats();
+  if (strongDraw) showToast(`⭐ הגרלה חזקה נבחרה (${strongDraw.numCards} קלפים)`);
+  else showToast('❌ הגרלה חזקה הוסרה');
+}
+
+function renderStrongDraw() {
+  const select = document.getElementById('strongDrawSelect');
+  const preview = document.getElementById('strongDrawPreview');
+  const status = document.getElementById('strongDrawStatus');
+  const numCardsInput = document.getElementById('numCardsFromDraw');
+  
+  if (!strongDraw) {
+    if (select) select.value = '';
+    if (preview) preview.style.display = 'none';
+    if (numCardsInput) numCardsInput.value = 1;
+    if (status) {
+      status.innerHTML = 'לא נבחרה הגרלה חזקה';
+      status.style.color = 'rgba(255,255,255,0.5)';
+    }
+    return;
+  }
+  
+  if (select) select.value = strongDraw.drawIndex;
+  if (numCardsInput) numCardsInput.value = strongDraw.numCards;
+  
+  if (preview) {
+    preview.style.display = 'block';
+    preview.innerHTML = `
+      <div style="padding:10px;background:rgba(138,43,226,0.1);border:1px solid rgba(138,43,226,0.3);border-radius:10px;">
+        <div style="font-size:0.75rem;color:rgba(255,255,255,0.5);margin-bottom:6px;">קלפי ההגרלה החזקה:</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${strongDraw.cards.map((c, i) => {
+            const redClass = c.red ? ' red' : '';
+            return `<div style="position:relative;"><div class="mini-card${redClass}" style="border-color:rgba(138,43,226,0.5);"><div class="suit">${c.symbol}</div><div class="value">${c.value}</div></div><div style="position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);font-size:0.65rem;color:rgba(138,43,226,0.7);font-weight:700;">מיקום ${i+1}</div></div>`;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+  
+  if (status) {
+    const drawNum = strongDraw.drawIndex + 1;
+    const cardsText = strongDraw.numCards === 1 ? 'קלף אחד' : `${strongDraw.numCards} קלפים`;
+    status.innerHTML = `⭐ הגרלה חזקה: #${drawNum} - ${cardsText} ${strongDraw.keepPosition ? '(שומר מיקומים)' : '(מיקומים רנדומליים)'}`;
+    status.style.color = '#9370db';
+  }
+}
+
+// Update selector when changing keepPosition or numCards
+document.addEventListener('DOMContentLoaded', () => {
+  const keepPosCheckbox = document.getElementById('keepPosition');
+  if (keepPosCheckbox) {
+    keepPosCheckbox.addEventListener('change', () => {
+      if (strongDraw) {
+        strongDraw.keepPosition = keepPosCheckbox.checked;
+        save();
+        renderStrongDraw();
+      }
+    });
+  }
+  
+  const numCardsInput = document.getElementById('numCardsFromDraw');
+  if (numCardsInput) {
+    numCardsInput.addEventListener('change', () => {
+      if (strongDraw) {
+        strongDraw.numCards = Math.min(Math.max(parseInt(numCardsInput.value) || 1, 1), 4);
+        numCardsInput.value = strongDraw.numCards;
+        save();
+        renderStrongDraw();
+        showToast(`⭐ עודכן ל-${strongDraw.numCards} קלפים`);
+      }
+    });
+  }
+  
+  const strongDrawSelect = document.getElementById('strongDrawSelect');
+  if (strongDrawSelect) {
+    strongDrawSelect.addEventListener('change', (e) => {
+      setStrongDraw(e.target.value);
+    });
+  }
+  
+  const weakDrawSelect = document.getElementById('weakDrawSelect');
+  if (weakDrawSelect) {
+    weakDrawSelect.addEventListener('change', (e) => {
+      setWeakDraw(e.target.value);
+    });
+  }
+  
+  const weakChanceInput = document.getElementById('weakDrawChance');
+  const weakChanceValue = document.getElementById('weakDrawChanceValue');
+  if (weakChanceInput && weakChanceValue) {
+    weakChanceInput.addEventListener('input', () => {
+      weakChanceValue.textContent = weakChanceInput.value + '%';
+      if (weakDraw) {
+        weakDraw.chance = parseInt(weakChanceInput.value);
+        save();
+      }
+    });
+  }
+});
+function setStrongCard(val) {
+  strongCard = val;
+  save();
+  renderStrongCard();
+  if (val) showToast(`🔥 קלף חזק נבחר: ${val}`);
+  else showToast('❌ קלף חזק הוסר');
+}
+
+function renderStrongCard() {
+  // Reset all buttons
+  document.querySelectorAll('.strong-val-btn').forEach(b => b.classList.remove('active'));
+  const status = document.getElementById('strongCardStatus');
+  if (!strongCard) {
+    const btn = document.getElementById('sv-none');
+    if (btn) btn.classList.add('active');
+    status.innerHTML = 'לא נבחר קלף חזק';
+    status.style.color = 'rgba(255,255,255,0.5)';
+  } else {
+    const btn = document.getElementById('sv-' + strongCard);
+    if (btn) btn.classList.add('active');
+    status.innerHTML = `🔥 קלף חזק פעיל: <strong style="color:#ff6432;font-size:1rem;"> ${strongCard} </strong> — יופיע בכל חיזוי`;
+    status.style.color = '#ff6432';
+  }
+}
+
+// ============================================================
+// WEAK DRAW
+// ============================================================
+function updateWeakDrawSelector() {
+  const select = document.getElementById('weakDrawSelect');
+  if (!select) return;
+  
+  select.innerHTML = '<option value="">בחר הגרלה חלשה...</option>';
+  
+  [...history].reverse().forEach((draw, i) => {
+    const actualIndex = history.length - 1 - i;
+    const cardsStr = draw.cards.map(c => `${c.value}${c.symbol}`).join(' ');
+    select.innerHTML += `<option value="${actualIndex}">הגרלה #${history.length - i}: ${cardsStr}</option>`;
+  });
+}
+
+function setWeakDraw(drawIndex) {
+  if (drawIndex === '' || drawIndex === null) {
+    weakDraw = null;
+  } else {
+    const draw = history[parseInt(drawIndex)];
+    if (!draw) {
+      showToast('❌ הגרלה לא נמצאה');
+      weakDraw = null;
+      renderWeakDraw();
+      return;
+    }
+    const chance = parseInt(document.getElementById('weakDrawChance')?.value) || 50;
+    // Deep copy the cards to ensure all properties are preserved
+    weakDraw = {
+      drawIndex: parseInt(drawIndex),
+      cards: draw.cards.map(c => ({...c})),
+      chance: chance
+    };
+  }
+  save();
+  renderWeakDraw();
+  updateStats();
+  if (weakDraw) showToast(`💎 הגרלה חלשה נבחרה (${weakDraw.chance}% סיכוי)`);
+  else showToast('❌ הגרלה חלשה הוסרה');
+}
+
+function renderWeakDraw() {
+  const select = document.getElementById('weakDrawSelect');
+  const preview = document.getElementById('weakDrawPreview');
+  const status = document.getElementById('weakDrawStatus');
+  const chanceInput = document.getElementById('weakDrawChance');
+  const chanceValue = document.getElementById('weakDrawChanceValue');
+  
+  if (!weakDraw) {
+    if (select) select.value = '';
+    if (preview) preview.style.display = 'none';
+    if (chanceInput) chanceInput.value = 50;
+    if (chanceValue) chanceValue.textContent = '50%';
+    if (status) {
+      status.innerHTML = 'לא נבחרה הגרלה חלשה';
+      status.style.color = 'rgba(255,255,255,0.5)';
+    }
+    return;
+  }
+  
+  if (select) select.value = weakDraw.drawIndex;
+  if (chanceInput) chanceInput.value = weakDraw.chance;
+  if (chanceValue) chanceValue.textContent = weakDraw.chance + '%';
+  
+  if (preview) {
+    preview.style.display = 'block';
+    preview.innerHTML = `
+      <div style="padding:10px;background:rgba(100,149,237,0.1);border:1px solid rgba(100,149,237,0.3);border-radius:10px;">
+        <div style="font-size:0.75rem;color:rgba(255,255,255,0.5);margin-bottom:6px;">קלפי ההגרלה החלשה:</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${weakDraw.cards.map((c, i) => {
+            const redClass = c.red ? ' red' : '';
+            return `<div class="mini-card${redClass}" style="border-color:rgba(100,149,237,0.5);opacity:0.8;"><div class="suit">${c.symbol}</div><div class="value">${c.value}</div></div>`;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+  
+  if (status) {
+    const drawNum = weakDraw.drawIndex + 1;
+    status.innerHTML = `💎 הגרלה חלשה: #${drawNum} - סיכוי ${weakDraw.chance}%`;
+    status.style.color = '#6495ed';
+  }
+}
+
+// ============================================================
+// TABS
+// ============================================================
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    const names = ['history','rules','predict'];
+    t.classList.toggle('active', names[i] === name);
+  });
+  document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  if (name === 'predict') updateStats();
+}
+
+// ============================================================
+// CARD PICKER
+// ============================================================
+function buildCardPicker() {
+  SUITS.forEach(suit => {
+    const grid = document.getElementById('grid-'+suit.id);
+    VALUES.forEach(val => {
+      const el = document.createElement('div');
+      el.className = 'playing-card' + (suit.red ? ' red' : '');
+      el.innerHTML = `<div class="suit">${suit.symbol}</div><div class="value">${val}</div>`;
+      el.dataset.suit = suit.id;
+      el.dataset.symbol = suit.symbol;
+      el.dataset.val = val;
+      el.dataset.red = suit.red;
+      el.onclick = () => toggleCard(el);
+      grid.appendChild(el);
+    });
+  });
+}
+
+function toggleCard(el) {
+  const card = { suit: el.dataset.suit, symbol: el.dataset.symbol, value: el.dataset.val, red: el.dataset.red === 'true' };
+  const idx = selectedCards.findIndex(c => c.suit === card.suit && c.value === card.value);
+  if (idx >= 0) {
+    selectedCards.splice(idx, 1);
+    el.classList.remove('selected');
+  } else {
+    if (selectedCards.length >= 4) { showToast('⚠️ ניתן לבחור רק 4 קלפים'); return; }
+    selectedCards.push(card);
+    el.classList.add('selected');
+  }
+  updateSelectedPreview();
+}
+
+function updateSelectedPreview() {
+  const cnt = document.getElementById('selectedCount');
+  const prev = document.getElementById('selectedPreview');
+  cnt.textContent = selectedCards.length + ' / 4 נבחרו';
+  if (selectedCards.length === 0) {
+    prev.innerHTML = '<span style="color:rgba(255,255,255,0.3);font-size:0.85rem;">בחר קלפים מהרשימה למטה...</span>';
+  } else {
+    prev.innerHTML = selectedCards.map(c => buildMiniCard(c)).join('');
+  }
+}
+
+// ============================================================
+// ADD DRAW
+// ============================================================
+function addDraw() {
+  if (selectedCards.length !== 4) { showToast('⚠️ חייב לבחור בדיוק 4 קלפים'); return; }
+  const draw = { id: Date.now(), cards: [...selectedCards], pattern: detectPattern(selectedCards) };
+  history.push(draw);
+  
+  // Reset strong/weak draws if they exist (indexes might have changed)
+  if (strongDraw) {
+    showToast('⚠️ הגרלה חזקה אופסה - בחר מחדש');
+    strongDraw = null;
+  }
+  if (weakDraw) {
+    showToast('⚠️ הגרלה חלשה אופסה - בחר מחדש');
+    weakDraw = null;
+  }
+  
+  save();
+  // reset
+  selectedCards = [];
+  document.querySelectorAll('.playing-card.selected').forEach(e => e.classList.remove('selected'));
+  updateSelectedPreview();
+  renderHistory();
+  updateStats();
+  renderStrongDraw();
+  renderWeakDraw();
+  showToast('✅ הגרלה נוספה בהצלחה!');
+}
+
+// ============================================================
+// DETECT PATTERN
+// ============================================================
+function detectPattern(cards) {
+  const cnt = {};
+  cards.forEach(c => cnt[c.value] = (cnt[c.value]||0)+1);
+  const vals = Object.values(cnt).sort((a,b) => b-a);
+  if (vals[0] === 4) return 'four_of_a_kind';
+  if (vals[0] === 3) return 'three_of_a_kind';
+  if (vals[0] === 2 && vals[1] === 2) return 'two_pairs';
+  if (vals[0] === 2) return 'one_pair';
+  return 'high_card';
+}
+
+// ============================================================
+// RENDER HISTORY
+// ============================================================
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  document.getElementById('historyBadge').textContent = history.length + ' הגרלות';
+  document.getElementById('histBadge2').textContent = history.length;
+
+  if (history.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="icon">🃏</div><p>עדיין אין הגרלות<br>הוסף הגרלות למעלה</p></div>`;
+    return;
+  }
+  list.innerHTML = [...history].reverse().map((draw,i) => `
+    <div class="history-item">
+      <div>
+        <div style="font-size:0.7rem;color:rgba(255,255,255,0.4);margin-bottom:6px;">#${history.length-i}</div>
+        <div class="history-cards">${draw.cards.map(c => buildMiniCard(c)).join('')}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+        <span class="pattern-badge">${PATTERN_NAMES[draw.pattern]}</span>
+        <button class="btn btn-danger" onclick="removeDraw(${draw.id})">🗑️</button>
+      </div>
+    </div>
+  `).join('');
+  
+  // Update strong draw selector
+  updateStrongDrawSelector();
+  updateWeakDrawSelector();
+}
+
+function removeDraw(id) {
+  history = history.filter(d => d.id !== id);
+  
+  // Reset strong/weak draws if they exist (indexes changed)
+  if (strongDraw) {
+    showToast('⚠️ הגרלה חזקה אופסה - בחר מחדש');
+    strongDraw = null;
+  }
+  if (weakDraw) {
+    showToast('⚠️ הגרלה חלשה אופסה - בחר מחדש');
+    weakDraw = null;
+  }
+  
+  save();
+  renderHistory();
+  updateStats();
+  renderStrongDraw();
+  renderWeakDraw();
+  showToast('🗑️ הגרלה נמחקה');
+}
+
+// ============================================================
+// RULES
+// ============================================================
+function addRule() {
+  const rule = {
+    id: Date.now(),
+    minCount: parseInt(document.getElementById('ruleMinCount').value) || 1,
+    ifPattern: document.getElementById('ruleIfPattern').value,
+    thenPattern: document.getElementById('ruleThenPattern').value,
+    useHistory: document.getElementById('useHistoryValues').checked
+  };
+  rules.push(rule);
+  save();
+  renderRules();
+  updateStats();
+  showToast('✅ כלל נוסף!');
+}
+
+function removeRule(id) {
+  rules = rules.filter(r => r.id !== id);
+  save();
+  renderRules();
+  updateStats();
+  showToast('🗑️ כלל נמחק');
+}
+
+function renderRules() {
+  const list = document.getElementById('rulesList');
+  if (rules.length === 0) {
+    list.innerHTML = `<div class="empty-state" style="padding:20px;"><div class="icon" style="font-size:2rem;">📐</div><p>עדיין אין כללי דפוס<br>הוסף כלל למעלה</p></div>`;
+    return;
+  }
+  list.innerHTML = rules.map(r => `
+    <div class="history-item" style="margin-bottom:8px;">
+      <div style="flex:1;">
+        <div style="font-size:0.82rem;line-height:1.6;">
+          <span style="color:rgba(255,255,255,0.5);">אם יש לפחות</span>
+          <strong style="color:#ffd700;"> ${r.minCount} </strong>
+          <span style="color:rgba(255,255,255,0.5);">הגרלות עם</span>
+          <strong style="color:#fff;"> ${PATTERN_NAMES[r.ifPattern]}</strong>
+        </div>
+        <div style="font-size:0.82rem;">
+          <span style="color:rgba(255,255,255,0.5);">→ חזה:</span>
+          <strong style="color:#ffd700;"> ${PATTERN_NAMES[r.thenPattern]}</strong>
+          ${r.useHistory ? '<span style="font-size:0.7rem;color:rgba(255,255,255,0.4);"> (ערכים + החלפות מההיסטוריה)</span>' : ''}
+        </div>
+      </div>
+      <button class="btn btn-danger" onclick="removeRule(${r.id})">🗑️</button>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// UPDATE STATS
+// ============================================================
+function updateStats() {
+  document.getElementById('statHistCount').textContent = history.length;
+  document.getElementById('statRulesCount').textContent = rules.length;
+  // Show strong card in predict tab
+  const scInfo = document.getElementById('strongCardInfo');
+  if (scInfo) {
+    if (strongCard) {
+      scInfo.innerHTML = `🔥 קלף חזק פעיל: <strong style="color:#ff6432">${strongCard}</strong>`;
+      scInfo.style.display = 'block';
+    } else {
+      scInfo.style.display = 'none';
+    }
+  }
+}
+
+// ============================================================
+// SUBSTITUTION — LEARN FROM HISTORY
+// ============================================================
+function getSubstitutedValuesFromHistory() {
+  // Collect all values from history and their potential substitutions
+  const valuesInHistory = new Set();
+  const substitutedValues = new Set();
+  
+  history.forEach(draw => {
+    draw.cards.forEach(card => {
+      valuesInHistory.add(card.value);
+      // If this value has a substitution pair, add it too
+      if (SUBS[card.value]) {
+        substitutedValues.add(SUBS[card.value]);
+      }
+    });
+  });
+  
+  // Return both original values and their substitution pairs
+  return [...valuesInHistory, ...substitutedValues];
+}
+
+// ============================================================
+// GENERATE PREDICTIONS
+// ============================================================
+function generatePredictions() {
+  const num = parseInt(document.getElementById('numPredictions').value) || 5;
+
+  if (history.length === 0) {
+    showToast('⚠️ הוסף הגרלות להיסטוריה תחילה!');
+    return;
+  }
+
+  // Collect all values that appeared in history AND their substitutions
+  const historyValues = getSubstitutedValuesFromHistory();
+
+  // Determine which patterns to use based on rules
+  let targetPatterns = [];
+
+  if (rules.length > 0) {
+    rules.forEach(rule => {
+      const matchingDraws = history.filter(d => d.pattern === rule.ifPattern);
+      if (matchingDraws.length >= rule.minCount) {
+        const vals = rule.useHistory ? historyValues : VALUES;
+        for (let i = 0; i < Math.ceil(num / rules.length); i++) {
+          targetPatterns.push({ pattern: rule.thenPattern, allowedValues: vals, ruleDesc: `כלל: ${PATTERN_NAMES[rule.ifPattern]} → ${PATTERN_NAMES[rule.thenPattern]}` });
+        }
+      }
+    });
+  }
+
+  // If no rules matched, generate based on most common pattern in history
+  if (targetPatterns.length === 0) {
+    const patternCounts = {};
+    history.forEach(d => patternCounts[d.pattern] = (patternCounts[d.pattern]||0)+1);
+    const mostCommon = Object.entries(patternCounts).sort((a,b)=>b[1]-a[1])[0]?.[0] || 'one_pair';
+    for (let i = 0; i < num; i++) {
+      targetPatterns.push({ pattern: mostCommon, allowedValues: historyValues, ruleDesc: `דפוס נפוץ: ${PATTERN_NAMES[mostCommon]}` });
+    }
+  }
+
+  // Generate the required number
+  const predictions = [];
+  for (let i = 0; i < num; i++) {
+    const tp = targetPatterns[i % targetPatterns.length];
+    const cards = generateCards(tp.pattern, tp.allowedValues);
+    predictions.push({ cards, ruleDesc: tp.ruleDesc, pattern: tp.pattern });
+  }
+
+  renderPredictions(predictions);
+}
+
+// ============================================================
+// GENERATE CARDS BY PATTERN
+// ============================================================
+function generateCards(pattern, allowedValues) {
+  const vals = allowedValues.length >= 2 ? allowedValues : VALUES;
+  let values = [];
+
+  // If strong card is set, ensure it's included
+  const sc = strongCard;
+
+  if (pattern === 'four_of_a_kind') {
+    // If strong card exists, use it as the 4-of-a-kind value
+    const v = sc ? sc : rand(vals);
+    values = [v, v, v, v];
+  } else if (pattern === 'three_of_a_kind') {
+    const v = sc ? sc : rand(vals);
+    const other = rand(vals.filter(x => x !== v));
+    values = shuffle([v, v, v, other]);
+  } else if (pattern === 'two_pairs') {
+    if (sc) {
+      // Strong card is one of the pairs
+      const v2 = rand(vals.filter(x => x !== sc));
+      values = shuffle([sc, sc, v2, v2]);
+    } else {
+      const v1 = rand(vals);
+      const v2 = rand(vals.filter(x => x !== v1));
+      values = shuffle([v1, v1, v2, v2]);
+    }
+  } else if (pattern === 'one_pair') {
+    if (sc) {
+      // Strong card appears once, rest fill in
+      const rest = shuffle(vals.filter(x => x !== sc)).slice(0, 2);
+      // sc appears once, not as the pair
+      const pairVal = rand(vals.filter(x => x !== sc && !rest.includes(x)) .length > 0
+        ? vals.filter(x => x !== sc && !rest.includes(x))
+        : vals.filter(x => x !== sc));
+      values = shuffle([sc, pairVal, pairVal, rest[0] || rand(vals.filter(x=>x!==sc&&x!==pairVal))]);
+    } else {
+      const v = rand(vals);
+      const rest = shuffle(vals.filter(x => x !== v)).slice(0, 2);
+      values = shuffle([v, v, ...rest]);
+    }
+  } else { // high_card
+    if (sc) {
+      // Strong card + 3 different others
+      const others = shuffle(vals.filter(x => x !== sc)).slice(0, 3);
+      values = shuffle([sc, ...others]);
+    } else {
+      values = shuffle([...vals]).slice(0, 4);
+      if (values.length < 4) {
+        while (values.length < 4) values.push(rand(vals));
+      }
+    }
+  }
+
+  // Assign random suits
+  const usedSuits = {};
+  let cards = values.map(val => {
+    usedSuits[val] = usedSuits[val] || [];
+    const availSuits = SUITS.filter(s => !usedSuits[val].includes(s.id));
+    const suit = rand(availSuits.length > 0 ? availSuits : SUITS);
+    if (usedSuits[val].length < 4) usedSuits[val].push(suit.id);
+    return { suit: suit.id, symbol: suit.symbol, value: val, red: suit.red, isStrong: val === sc };
+  });
+
+  // Apply strong draw logic (MUST appear)
+  if (strongDraw && strongDraw.cards && strongDraw.cards.length === 4) {
+    const numToTake = Math.min(strongDraw.numCards, 4);
+    
+    // Pick random cards from the strong draw
+    const availableIndices = [0, 1, 2, 3];
+    const selectedIndices = [];
+    
+    for (let i = 0; i < numToTake; i++) {
+      const randomIdx = Math.floor(Math.random() * availableIndices.length);
+      selectedIndices.push(availableIndices[randomIdx]);
+      availableIndices.splice(randomIdx, 1);
+    }
+    
+    // Apply the selected cards
+    selectedIndices.forEach(srcIdx => {
+      const srcCard = strongDraw.cards[srcIdx];
+      // Make sure all card properties are copied
+      const cardFromStrongDraw = { 
+        suit: srcCard.suit,
+        symbol: srcCard.symbol,
+        value: srcCard.value,
+        red: srcCard.red,
+        fromStrongDraw: true, 
+        originalPosition: srcIdx + 1 
+      };
+      
+      if (strongDraw.keepPosition) {
+        // Keep original position
+        cards[srcIdx] = cardFromStrongDraw;
+      } else {
+        // Random position - find an empty slot or replace randomly
+        let attempts = 0;
+        let targetPos;
+        do {
+          targetPos = Math.floor(Math.random() * 4);
+          attempts++;
+        } while (cards[targetPos]?.fromStrongDraw && attempts < 10);
+        
+        cards[targetPos] = cardFromStrongDraw;
+      }
+    });
+  }
+
+  // Apply weak draw logic (MAY appear based on chance)
+  if (weakDraw && weakDraw.cards && weakDraw.cards.length === 4) {
+    const chancePercent = weakDraw.chance || 50;
+    
+    // Check each card if it should appear
+    weakDraw.cards.forEach((weakCard, idx) => {
+      const roll = Math.random() * 100;
+      if (roll < chancePercent) {
+        // This card from weak draw should appear
+        // Make sure all card properties are copied
+        const cardFromWeakDraw = {
+          suit: weakCard.suit,
+          symbol: weakCard.symbol,
+          value: weakCard.value,
+          red: weakCard.red,
+          fromWeakDraw: true,
+          weakDrawPosition: idx + 1
+        };
+        
+        // Find a random position that's not already taken by strong draw
+        let attempts = 0;
+        let targetPos;
+        do {
+          targetPos = Math.floor(Math.random() * 4);
+          attempts++;
+        } while (cards[targetPos]?.fromStrongDraw && attempts < 10);
+        
+        // Only apply if we found a valid position
+        if (!cards[targetPos]?.fromStrongDraw) {
+          cards[targetPos] = cardFromWeakDraw;
+        }
+      }
+    });
+  }
+
+  return cards;
+}
+
+// ============================================================
+// RENDER PREDICTIONS
+// ============================================================
+function renderPredictions(predictions) {
+  const out = document.getElementById('predictionsOutput');
+  if (predictions.length === 0) {
+    out.innerHTML = `<div class="card"><div class="empty-state"><div class="icon">🔮</div><p>לא נמצאו חיזויים<br>הוסף כללים ותנסה שוב</p></div></div>`;
+    return;
+  }
+
+  out.innerHTML = `
+    <div class="card">
+      <div class="card-title">🎯 ${predictions.length} חיזויים</div>
+      <div class="scrollable" id="predsList"></div>
+    </div>
+  `;
+
+  const list = document.getElementById('predsList');
+  list.innerHTML = predictions.map((pred, i) => {
+    // Check which values come from substitutions
+    const originalHistoryValues = [...new Set(history.flatMap(d => d.cards.map(c => c.value)))];
+    const substitutionInfo = pred.cards.map(c => {
+      const wasSubstituted = !originalHistoryValues.includes(c.value) && SUBS[c.value] && originalHistoryValues.includes(SUBS[c.value]);
+      return { ...c, wasSubstituted, originalValue: wasSubstituted ? SUBS[c.value] : null };
+    });
+
+    const hasSubstitutions = substitutionInfo.some(c => c.wasSubstituted);
+    const subDesc = hasSubstitutions 
+      ? 'נבחרו מהחלפות: ' + substitutionInfo.filter(c => c.wasSubstituted).map(c => `${c.originalValue} → ${c.value}`).join(', ')
+      : 'כל הערכים מההיסטוריה המקורית';
+    
+    const hasStrongDraw = pred.cards.some(c => c.fromStrongDraw);
+    const strongDrawCards = pred.cards.filter(c => c.fromStrongDraw);
+    const hasWeakDraw = pred.cards.some(c => c.fromWeakDraw);
+    const weakDrawCards = pred.cards.filter(c => c.fromWeakDraw);
+
+    return `
+      <div class="prediction-item">
+        <div style="font-size:0.72rem;color:rgba(255,255,255,0.4);margin-bottom:8px;">חיזוי #${i+1} · <span class="pattern-badge" style="font-size:0.68rem;">${PATTERN_NAMES[pred.pattern]}</span></div>
+
+        <div class="pred-row">
+          <div class="pred-label">🎴 חיזוי:</div>
+          <div class="pred-cards">
+            ${substitutionInfo.map(c => buildMiniCardStr(c, c.wasSubstituted)).join('')}
+          </div>
+        </div>
+
+        <div class="sub-info">
+          ${hasSubstitutions ? '✨ ' + subDesc : '📋 ' + subDesc}
+        </div>
+
+        ${pred.cards.some(c => c.isStrong) ? `<div style="font-size:0.7rem;color:#ff6432;margin-top:4px;">🔥 קלף חזק: ${strongCard} נכלל</div>` : ''}
+        ${hasStrongDraw ? `<div style="font-size:0.7rem;color:#9370db;margin-top:4px;">⭐ מהגרלה חזקה #${strongDraw.drawIndex + 1}: ${strongDrawCards.map(c => `${c.value}${c.symbol} (מיקום ${c.originalPosition})`).join(', ')}</div>` : ''}
+        ${hasWeakDraw ? `<div style="font-size:0.7rem;color:#6495ed;margin-top:4px;">💎 מהגרלה חלשה #${weakDraw.drawIndex + 1}: ${weakDrawCards.map(c => `${c.value}${c.symbol}`).join(', ')}</div>` : ''}
+        <div style="font-size:0.7rem;color:rgba(255,255,255,0.35);margin-top:6px;">📐 ${pred.ruleDesc}</div>
+      </div>
+    `;
+  }).join('');
+
+  showToast(`✅ נוצרו ${predictions.length} חיזויים!`);
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function shuffle(arr) { const a = [...arr]; for (let i = a.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
+
+function buildMiniCard(card) {
+  const redClass = card.red ? ' red' : '';
+  return `<div class="mini-card${redClass}"><div class="suit">${card.symbol}</div><div class="value">${card.value}</div></div>`;
+}
+
+function buildMiniCardStr(card, highlighted) {
+  const redClass = card.red ? ' red' : '';
+  const subClass = highlighted ? ' substituted' : '';
+  const strongClass = card.isStrong ? ' strong' : '';
+  const strongDrawClass = card.fromStrongDraw ? ' from-strong-draw' : '';
+  const weakDrawClass = card.fromWeakDraw ? ' from-weak-draw' : '';
+  const strongIcon = card.isStrong ? '<div style="position:absolute;top:-6px;right:-4px;font-size:0.6rem;">🔥</div>' : '';
+  const strongDrawIcon = card.fromStrongDraw ? `<div style="position:absolute;top:-6px;right:-4px;font-size:0.6rem;">⭐</div><div style="position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);font-size:0.6rem;color:#9370db;font-weight:700;white-space:nowrap;">מיקום ${card.originalPosition}</div>` : '';
+  const weakDrawIcon = card.fromWeakDraw ? `<div style="position:absolute;top:-6px;right:-4px;font-size:0.6rem;">💎</div>` : '';
+  return `<div class="mini-card${redClass}${subClass}${strongClass}${strongDrawClass}${weakDrawClass}" style="position:relative;">${strongIcon}${strongDrawIcon}${weakDrawIcon}<div class="suit">${card.symbol}</div><div class="value">${card.value}</div></div>`;
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ============================================================
+// RESET
+// ============================================================
+function openResetModal() {
+  const modal = document.getElementById('resetModal');
+  if (modal) {
+    modal.style.display = 'flex';
+  }
+}
+
+function closeResetModal() {
+  const modal = document.getElementById('resetModal');
+  if (modal) {
+    modal.style.display = 'none';
+  }
+}
+
+function confirmReset() {
+  // Clear all data
+  history = [];
+  rules = [];
+  strongCard = null;
+  strongDraw = null;
+  weakDraw = null;
+  selectedCards = [];
+  
+  // Clear localStorage
+  localStorage.removeItem('chanceHistory');
+  localStorage.removeItem('chanceRules');
+  localStorage.removeItem('chanceStrongCard');
+  localStorage.removeItem('chanceStrongDraw');
+  localStorage.removeItem('chanceWeakDraw');
+  
+  // Reset UI
+  document.querySelectorAll('.playing-card.selected').forEach(e => e.classList.remove('selected'));
+  updateSelectedPreview();
+  renderHistory();
+  renderRules();
+  renderStrongCard();
+  renderStrongDraw();
+  renderWeakDraw();
+  updateStats();
+  
+  // Clear predictions
+  document.getElementById('predictionsOutput').innerHTML = '';
+  
+  // Close modal
+  closeResetModal();
+  
+  // Show success message
+  showToast('🗑️ כל הנתונים נמחקו - התחלה מחדש!');
+  
+  // Switch to history tab
+  switchTab('history');
+}
+</script>
+</body>
+</html>
